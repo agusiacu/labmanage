@@ -136,6 +136,15 @@ button.enlace { padding: .4rem .5rem; border: 0; background: none; color: var(--
 .etiqueta.bien { background: var(--bien-suave); color: var(--bien); }
 .etiqueta.neutra { background: var(--fondo); color: var(--texto-suave); }
 
+.etiquetas { display: inline-flex; flex-wrap: wrap; gap: .3rem; }
+.datos { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1.25rem; margin: 0; }
+.datos dt { color: var(--texto-suave); }
+.datos dd { margin: 0; overflow-wrap: anywhere; }
+.pasos { margin: 0; padding-left: 1.4rem; }
+.pasos li { padding: .25rem 0; }
+.temperaturas .campo { margin-bottom: .5rem; }
+.temperaturas .linea { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: .5rem; margin-bottom: .5rem; }
+
 /* Tablas: en pantallas chicas cada fila se muestra como una ficha */
 .tabla { margin-bottom: 1.25rem; overflow-x: auto; background: var(--superficie); border: 1px solid var(--borde); border-radius: .75rem; }
 .tarjeta .tabla { border: 0; border-radius: 0; margin-bottom: 0; }

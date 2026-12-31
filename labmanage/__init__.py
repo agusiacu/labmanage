@@ -5,10 +5,10 @@ from datetime import timedelta
 from pathlib import Path
 
 from flask import Flask, render_template
-from werkzeug.exceptions import HTTPException
+from werkzeug.exceptions import HTTPException, NotFound
 
 from . import db, formato, seguridad
-from .rutas import auth, panel, usuarios
+from .rutas import auth, insumos, panel, protocolos, usuarios
 
 CARPETA_PROYECTO = Path(__file__).resolve().parent.parent
 
@@ -49,9 +49,11 @@ def create_app(carpeta=None, **config) -> Flask:
     seguridad.registrar(app)
     formato.registrar(app)
     app.teardown_appcontext(db.cerrar_db)
-    for modulo in (auth, panel, usuarios):
+    for modulo in (auth, panel, insumos, protocolos, usuarios):
         app.register_blueprint(modulo.bp)
     app.register_error_handler(HTTPException, _mostrar_error)
+    # Un número de la URL demasiado grande para SQLite equivale a un registro inexistente.
+    app.register_error_handler(OverflowError, lambda _error: _mostrar_error(NotFound()))
     return app
 
 

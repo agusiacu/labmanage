@@ -12,5 +12,10 @@ def fecha_hora(valor) -> str:
     return datetime.fromisoformat(valor).strftime("%d/%m/%Y %H:%M") if valor else ""
 
 
+def grados(valor: float) -> str:
+    """-20.0 -> '−20 °C', con coma decimal."""
+    return f"{valor:g} °C".replace(".", ",").replace("-", "−")
+
+
 def registrar(app) -> None:
-    app.jinja_env.filters.update(fecha=fecha, fecha_hora=fecha_hora)
+    app.jinja_env.filters.update(fecha=fecha, fecha_hora=fecha_hora, grados=grados, zip=zip)

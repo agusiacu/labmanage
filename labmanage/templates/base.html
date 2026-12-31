@@ -24,7 +24,8 @@
   <div class="menu" id="menu">
     <nav aria-label="Principal">
       {{ enlace('panel.inicio', 'Panel') }}
-      {# secciones #}
+      {{ enlace('insumos.listar', 'Insumos') }}
+      {{ enlace('protocolos.listar', 'Protocolos') }}
       {% if usuario.rol == 'administrador' %}
       {{ enlace('usuarios.listar', 'Usuarios') }}
       {% endif %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, campo %}
+{% set titulo = 'Editar protocolo' if protocolo_id else 'Nuevo protocolo' %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('protocolos.ver', protocolo_id=protocolo_id) if protocolo_id else url_for('protocolos.listar') }}">Volver</a>
+<h1>{{ titulo }}</h1>
+<section class="tarjeta mediana">
+  <form method="post">
+    {{ csrf() }}
+    {{ campo('nombre', 'Nombre', datos.nombre, maxlength=80) }}
+    {{ campo('descripcion', 'Descripción', datos.descripcion, obligatorio=false, maxlength=300) }}
+    <div class="campo">
+      <label for="pasos">Pasos <span class="opcional">(opcional)</span></label>
+      <textarea id="pasos" name="pasos" aria-describedby="pasos-ayuda">{{ datos.pasos }}</textarea>
+      <p class="ayuda" id="pasos-ayuda">Escribí un paso por línea, sin numerarlos.</p>
+    </div>
+    <fieldset class="temperaturas">
+      <legend>Temperaturas en °C <span class="opcional">(opcional)</span></legend>
+      {% for etapa, minima, maxima in datos.temperaturas %}
+      <div class="linea">
+        <input name="etapa" value="{{ etapa }}" maxlength="100" placeholder="Etapa" aria-label="Etapa {{ loop.index }}">
+        <input name="minima" value="{{ minima }}" maxlength="8" placeholder="Mínima" aria-label="Mínima de la etapa {{ loop.index }}">
+        <input name="maxima" value="{{ maxima }}" maxlength="8" placeholder="Máxima" aria-label="Máxima de la etapa {{ loop.index }}">
+      </div>
+      {% endfor %}
+      <p class="ayuda">Si la etapa usa una sola temperatura, dejá vacía la máxima. Al guardar aparecen más filas libres.</p>
+    </fieldset>
+    <button class="boton" type="submit">Guardar</button>
+  </form>
+</section>
+{% endblock %}

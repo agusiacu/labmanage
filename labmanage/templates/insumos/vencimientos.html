@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block titulo %}Vencimientos{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('insumos.listar') }}">Insumos</a>
+<h1>Vencimientos</h1>
+<p class="bajada">Insumos con stock, agrupados por fecha. Se destacan las fechas en las que coinciden todos los protocolos.</p>
+{% if grupos %}
+<div class="tabla"><table class="fichas">
+  <thead><tr><th>Fecha</th><th>Situación</th><th>Insumos</th></tr></thead>
+  <tbody>
+  {% for grupo in grupos %}
+    <tr>
+      <td data-titulo="Fecha"><strong>{{ grupo.fecha|fecha }}</strong></td>
+      <td data-titulo="Situación"><span class="etiquetas">
+        {% if grupo.dias < 0 %}<span class="etiqueta critica">✕ Vencido</span>
+        {% elif grupo.dias <= 30 %}<span class="etiqueta atencion">◷ Vence {{ 'hoy' if grupo.dias == 0 else 'en ' ~ grupo.dias ~ (' día' if grupo.dias == 1 else ' días') }}</span>
+        {% else %}<span class="etiqueta neutra">Faltan {{ grupo.dias }} días</span>{% endif %}
+        {% if grupo.en_todos %}<span class="etiqueta neutra">En todos los protocolos</span>{% endif %}
+      </span></td>
+      <td data-titulo="Insumos">{% for i in grupo.insumos %}<a href="{{ url_for('insumos.ver', insumo_id=i.id) }}">{{ i.nombre }}</a> ({{ i.protocolo }}){% if not loop.last %}, {% endif %}{% endfor %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="tarjeta vacio">No hay insumos con fecha de vencimiento.</p>{% endif %}
+{% endblock %}

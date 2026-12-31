@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, campo, estado %}
+{% block titulo %}{{ insumo.nombre }}{% endblock %}
+{% block contenido %}
+{% set es_admin = g.usuario.rol == 'administrador' %}
+{% set habilitado = insumo.activo and insumo.protocolo_activo %}
+<a class="volver" href="{{ url_for('insumos.listar') }}">Insumos</a>
+<div class="encabezado">
+  <h1>{{ insumo.nombre }}</h1>
+  {% if es_admin %}
+  <div class="acciones-encabezado">
+    <a class="boton secundario" href="{{ url_for('insumos.editar', insumo_id=insumo.id) }}">Editar</a>
+    <form method="post" action="{{ url_for('insumos.estado', insumo_id=insumo.id) }}"{% if insumo.activo %} data-confirmar="¿Dar de baja {{ insumo.nombre }}? Se conserva su historial y podés reactivarlo."{% endif %}>
+      {{ csrf() }}<input type="hidden" name="activo" value="{{ 0 if insumo.activo else 1 }}">
+      <button class="boton {{ 'peligro' if insumo.activo else '' }}" type="submit">{{ 'Dar de baja' if insumo.activo else 'Reactivar' }}</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% if not habilitado %}
+<p class="aviso atencion">{{ 'Este insumo está dado de baja.' if not insumo.activo else 'El protocolo de este insumo está dado de baja.' }} No admite movimientos.</p>
+{% elif insumo.vencido %}
+<p class="aviso error">El stock está vencido y no se puede usar.{% if es_admin %} Registrá el descarte para poder reponerlo.{% else %} Pedile a un administrador que registre el descarte.{% endif %}</p>
+{% endif %}
+<div class="columnas">
+  <section class="tarjeta">
+    <h2>Datos</h2>
+    <dl class="datos">
+      <dt>Stock</dt><dd><strong>{{ insumo.cantidad }} {{ insumo.unidad }}</strong></dd>
+      <dt>Estado</dt><dd><span class="etiquetas">{{ estado(insumo) }}</span></dd>
+      <dt>Stock mínimo</dt><dd>{{ insumo.stock_minimo }}</dd>
+      <dt>Vencimiento</dt><dd>{{ insumo.vencimiento|fecha or 'No vence' }}</dd>
+      <dt>Protocolo</dt><dd><a href="{{ url_for('protocolos.ver', protocolo_id=insumo.protocolo_id) }}">{{ insumo.protocolo }}</a></dd>
+    </dl>
+  </section>
+  {% if insumo.disponible %}
+  <section class="tarjeta">
+    <h2>Registrar uso</h2>
+    <form method="post" action="{{ url_for('insumos.usar', insumo_id=insumo.id) }}">
+      {{ csrf() }}
+      {{ campo('cantidad', 'Cantidad (' ~ insumo.unidad ~ ')', '', 'number', min=1, max=insumo.cantidad) }}
+      {{ campo('nota', 'Nota', obligatorio=false, maxlength=200) }}
+      <button class="boton" type="submit">Registrar uso</button>
+    </form>
+  </section>
+  {% endif %}
+  {% if habilitado and not insumo.vencido %}
+  <section class="tarjeta">
+    <h2>Ingresar stock</h2>
+    <form method="post" action="{{ url_for('insumos.ingresar', insumo_id=insumo.id) }}">
+      {{ csrf() }}
+      <div class="campo"><label for="ingreso_cantidad">Cantidad ({{ insumo.unidad }})</label>
+        <input id="ingreso_cantidad" name="cantidad" type="number" min="1" max="1000000" required></div>
+      <div class="campo"><label for="ingreso_vencimiento">Vencimiento <span class="opcional">(opcional)</span></label>
+        <input id="ingreso_vencimiento" name="vencimiento" type="date" aria-describedby="ingreso_ayuda">
+        <p class="ayuda" id="ingreso_ayuda">{{ 'Si queda stock anterior, se conserva la fecha más próxima.' if insumo.cantidad else 'Indicá la fecha del stock nuevo, si vence.' }}</p></div>
+      <div class="campo"><label for="ingreso_nota">Nota <span class="opcional">(opcional)</span></label>
+        <input id="ingreso_nota" name="nota" type="text" maxlength="200"></div>
+      <button class="boton" type="submit">Ingresar stock</button>
+    </form>
+  </section>
+  {% endif %}
+  {% if es_admin and habilitado and insumo.cantidad %}
+  <section class="tarjeta">
+    <h2>Descartar</h2>
+    <form method="post" action="{{ url_for('insumos.descartar', insumo_id=insumo.id) }}" data-confirmar="¿Registrar el descarte de {{ insumo.nombre }}?">
+      {{ csrf() }}
+      <div class="campo"><label for="descarte_cantidad">Cantidad ({{ insumo.unidad }})</label>
+        <input id="descarte_cantidad" name="cantidad" type="number" min="1" max="{{ insumo.cantidad }}" value="{{ insumo.cantidad if insumo.vencido else '' }}" required></div>
+      <div class="campo"><label for="descarte_motivo">Motivo</label>
+        <input id="descarte_motivo" name="motivo" type="text" maxlength="200" value="{{ 'Vencido' if insumo.vencido else '' }}" required></div>
+      <button class="boton peligro" type="submit">Registrar descarte</button>
+    </form>
+  </section>
+  {% endif %}
+  {% if es_admin and habilitado %}
+  <section class="tarjeta">
+    <h2>Corregir por recuento</h2>
+    <form method="post" action="{{ url_for('insumos.ajustar', insumo_id=insumo.id) }}">
+      {{ csrf() }}
+      <div class="campo"><label for="ajuste_cantidad">Stock contado ({{ insumo.unidad }})</label>
+        <input id="ajuste_cantidad" name="cantidad_real" type="number" min="0" max="1000000" required></div>
+      <div class="campo"><label for="ajuste_motivo">Motivo</label>
+        <input id="ajuste_motivo" name="motivo" type="text" maxlength="200" required></div>
+      <button class="boton secundario" type="submit">Corregir stock</button>
+    </form>
+  </section>
+  {% endif %}
+</div>
+
+{% endblock %}

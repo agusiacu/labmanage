@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, campo, selector %}
+{% set titulo = 'Editar ' ~ insumo.nombre if insumo else 'Nuevo insumo' %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('insumos.ver', insumo_id=insumo.id) if insumo else url_for('insumos.listar') }}">{{ insumo.nombre if insumo else 'Insumos' }}</a>
+<h1>{{ titulo }}</h1>
+<section class="tarjeta mediana">
+  <form method="post">
+    {{ csrf() }}
+    {% if not insumo %}
+    {{ selector('protocolo_id', 'Protocolo', protocolos|map(attribute='id')|zip(protocolos|map(attribute='nombre')), datos.protocolo_id, 'Elegí un protocolo') }}
+    {% endif %}
+    {{ campo('nombre', 'Nombre', datos.nombre, maxlength=80) }}
+    <div class="fila">
+      {{ campo('unidad', 'Unidad', datos.unidad, maxlength=30, placeholder='frascos') }}
+      {% if not insumo %}{{ campo('cantidad', 'Stock inicial', datos.cantidad, 'number', min=0, max=1000000) }}{% endif %}
+      {{ campo('stock_minimo', 'Stock mínimo', datos.stock_minimo, 'number', min=0, max=1000000) }}
+      {{ campo('vencimiento', 'Vencimiento', datos.vencimiento, 'date', obligatorio=false) }}
+    </div>
+    <p class="ayuda">Vas a ver una alerta cuando el stock llegue al mínimo. Dejá el vencimiento vacío si el insumo no vence.</p>
+    <button class="boton" type="submit">Guardar</button>
+  </form>
+</section>
+{% endblock %}
