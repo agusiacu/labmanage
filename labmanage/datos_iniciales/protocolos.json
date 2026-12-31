@@ -1,0 +1,53 @@
+[
+    {
+        "grupo": "INSUMOS_PCR",
+        "nombre": "PCR",
+        "descripcion": "Amplificación de fragmentos de ADN por reacción en cadena de la polimerasa.",
+        "pasos": [
+            "Preparar la mezcla de reacción.",
+            "Colocar los tubos en el termociclador.",
+            "Configurar los ciclos de desnaturalización, alineamiento y extensión.",
+            "Esperar la finalización del proceso.",
+            "Conservar el producto para su análisis."
+        ],
+        "temperaturas": [
+            {"etapa": "Desnaturalización", "minima": 94, "maxima": 98},
+            {"etapa": "Alineamiento", "minima": 55, "maxima": 60},
+            {"etapa": "Extensión", "minima": 72, "maxima": 75}
+        ]
+    },
+    {
+        "grupo": "INSUMOS_ELECTROFORESIS",
+        "nombre": "Electroforesis",
+        "descripcion": "Separación de fragmentos de ADN por tamaño en gel de agarosa.",
+        "pasos": [
+            "Preparar el gel de agarosa.",
+            "Colocar el gel en la cámara de corrida.",
+            "Agregar buffer de corrida.",
+            "Cargar las muestras y el marcador.",
+            "Conectar la fuente y realizar la corrida."
+        ],
+        "temperaturas": [
+            {"etapa": "Preparación del gel", "minima": 55, "maxima": 55},
+            {"etapa": "Corrida del ADN", "minima": 25, "maxima": 25},
+            {"etapa": "Recuperación del ADN", "minima": 65, "maxima": 65}
+        ]
+    },
+    {
+        "grupo": "INSUMOS_EXTRACCION_ADN",
+        "nombre": "Extracción de ADN",
+        "descripcion": "Obtención de ADN purificado a partir de una muestra biológica.",
+        "pasos": [
+            "Colocar la muestra en un tubo.",
+            "Agregar buffer de lisis.",
+            "Incorporar enzimas y agentes de separación.",
+            "Realizar los lavados con alcohol.",
+            "Recuperar el ADN con buffer de elución."
+        ],
+        "temperaturas": [
+            {"etapa": "Lisis celular", "minima": 55, "maxima": 65},
+            {"etapa": "Precipitación", "minima": -20, "maxima": 0},
+            {"etapa": "Recuperación del ADN", "minima": -80, "maxima": -20}
+        ]
+    }
+]
