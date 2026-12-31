@@ -1,0 +1,62 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ token_csrf() }}">{% endmacro %}
+
+{# Campo con etiqueta. Los atributos extra pasan al input. En un filtro nada es obligatorio. #}
+{% macro campo(nombre, etiqueta, valor='', tipo='text', ayuda='', obligatorio=true, filtro=false) %}
+<div class="campo">
+  <label for="{{ nombre }}">{{ etiqueta }}{% if not obligatorio %} <span class="opcional">(opcional)</span>{% endif %}</label>
+  <input id="{{ nombre }}" name="{{ nombre }}" type="{{ tipo }}" value="{{ valor if valor is not none else '' }}"
+    {%- if obligatorio and not filtro %} required{% endif %}
+    {%- if ayuda %} aria-describedby="{{ nombre }}-ayuda"{% endif %}
+    {%- for atributo, contenido in kwargs.items() %} {{ atributo }}="{{ contenido }}"{% endfor %}>
+  {% if ayuda %}<p class="ayuda" id="{{ nombre }}-ayuda">{{ ayuda }}</p>{% endif %}
+</div>
+{% endmacro %}
+
+{# opciones: lista de pares (valor, texto) #}
+{% macro selector(nombre, etiqueta, opciones, elegido='', vacio=none, obligatorio=true, filtro=false) %}
+<div class="campo">
+  <label for="{{ nombre }}">{{ etiqueta }}{% if not obligatorio %} <span class="opcional">(opcional)</span>{% endif %}</label>
+  <select id="{{ nombre }}" name="{{ nombre }}"{% if obligatorio and not filtro %} required{% endif %}>
+    {% if vacio is not none %}<option value="">{{ vacio }}</option>{% endif %}
+    {% for valor, texto in opciones %}
+    <option value="{{ valor }}"{% if valor|string == elegido|string %} selected{% endif %}>{{ texto }}</option>
+    {% endfor %}
+  </select>
+</div>
+{% endmacro %}
+
+{# usuario: a quién pertenece la contraseña, para que el navegador la guarde bien. #}
+{% macro contrasena_nueva(usuario='') %}
+{% if usuario %}<input class="oculto" type="text" value="{{ usuario }}" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>{% endif %}
+{{ campo('contrasena', 'Contraseña', tipo='password', ayuda='Al menos 8 caracteres, y no solo números.', minlength=8, maxlength=128, autocomplete='new-password') }}
+{{ campo('repetida', 'Repetí la contraseña', tipo='password', minlength=8, maxlength=128, autocomplete='new-password') }}
+{% endmacro %}
+
+{# Estado de un insumo: siempre con texto, para no depender solo del color. #}
+{% macro estado(insumo) %}
+{%- if insumo.vencido %}<span class="etiqueta critica">✕ Vencido</span>
+{% elif insumo.por_vencer %}<span class="etiqueta atencion">◷ Vence {{ 'hoy' if insumo.dias == 0 else 'en ' ~ insumo.dias ~ (' día' if insumo.dias == 1 else ' días') }}</span>
+{% endif %}
+{%- if insumo.cantidad == 0 %}<span class="etiqueta critica">✕ Sin stock</span>
+{%- elif insumo.stock_bajo %}<span class="etiqueta atencion">↓ Stock bajo</span>
+{%- elif not insumo.vencido and not insumo.por_vencer %}<span class="etiqueta bien">✓ En orden</span>
+{%- endif %}
+{% endmacro %}
+
+{% macro tabla_insumos(insumos, con_protocolo=true) %}
+<div class="tabla"><table class="fichas">
+  <thead><tr><th>Insumo</th>{% if con_protocolo %}<th>Protocolo</th>{% endif %}<th class="numero">Stock</th><th class="numero">Mínimo</th><th>Vencimiento</th><th>Estado</th></tr></thead>
+  <tbody>
+  {% for i in insumos %}
+    <tr>
+      <td data-titulo="Insumo"><a href="{{ url_for('insumos.ver', insumo_id=i.id) }}"><strong>{{ i.nombre }}</strong></a></td>
+      {% if con_protocolo %}<td data-titulo="Protocolo">{{ i.protocolo }}</td>{% endif %}
+      <td data-titulo="Stock" class="numero">{{ i.cantidad }} {{ i.unidad }}</td>
+      <td data-titulo="Mínimo" class="numero">{{ i.stock_minimo }}</td>
+      <td data-titulo="Vencimiento">{{ i.vencimiento|fecha or 'No vence' }}</td>
+      <td data-titulo="Estado"><span class="etiquetas">{{ estado(i) }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endmacro %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, campo, selector %}
+{% set titulo = 'Editar datos' if persona_id else 'Agregar persona' %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('personal.ver', persona_id=persona_id) if persona_id else url_for('personal.listar') }}">Volver</a>
+<h1>{{ titulo }}</h1>
+<section class="tarjeta mediana">
+  <form method="post">
+    {{ csrf() }}
+    {{ campo('nombre', 'Nombre y apellido', datos.nombre, maxlength=100, autocomplete='off') }}
+    <div class="fila">
+      {{ campo('telefono', 'Teléfono', datos.telefono, 'tel', maxlength=30, autocomplete='off') }}
+      {{ campo('correo', 'Correo', datos.correo, 'email', maxlength=120, autocomplete='off') }}
+    </div>
+    {{ campo('direccion', 'Dirección', datos.direccion, obligatorio=false, maxlength=150, autocomplete='off') }}
+    <div class="fila">
+      {{ campo('obra_social', 'Obra social', datos.obra_social, obligatorio=false, maxlength=100, autocomplete='off') }}
+      {{ selector('estado_civil', 'Estado civil', estados_civiles|zip(estados_civiles), datos.estado_civil, 'Sin indicar', obligatorio=false) }}
+      {{ campo('fecha_nacimiento', 'Fecha de nacimiento', datos.fecha_nacimiento, 'date', obligatorio=false, autocomplete='off') }}
+    </div>
+    <button class="boton" type="submit">Guardar</button>
+  </form>
+</section>
+{% endblock %}

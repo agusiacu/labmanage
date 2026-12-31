@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, campo, contrasena_nueva %}
+{% block titulo %}Configuración inicial{% endblock %}
+{% block contenido %}
+<section class="tarjeta angosta">
+  <h1>Bienvenido a LabManage</h1>
+  <p class="bajada">Creá la cuenta de administrador para empezar. Después vas a poder sumar al resto del equipo.</p>
+  <form method="post">
+    {{ csrf() }}
+    {{ campo('nombre', 'Usuario', request.form.get('nombre', ''), maxlength=40, autocomplete='username', autofocus='') }}
+    {{ contrasena_nueva() }}
+    <button class="boton ancho" type="submit">Crear cuenta</button>
+  </form>
+</section>
+{% endblock %}

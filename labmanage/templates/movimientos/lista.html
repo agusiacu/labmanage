@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import campo, selector %}
+{% from 'movimientos/_tabla.html' import tabla_movimientos %}
+{% block titulo %}Historial{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <h1>Historial de movimientos</h1>
+  <a class="boton secundario" href="{{ url_for('movimientos.exportar', **elegidos) }}">Exportar CSV</a>
+</div>
+<form class="filtros" method="get">
+  {{ campo('desde', 'Desde', filtros.desde, 'date', filtro=true) }}
+  {{ campo('hasta', 'Hasta', filtros.hasta, 'date', filtro=true) }}
+  {{ selector('tipo', 'Tipo', tipos.items(), filtros.tipo, 'Todos', filtro=true) }}
+  {{ selector('protocolo_id', 'Protocolo', protocolos|map(attribute='id')|zip(protocolos|map(attribute='nombre')), filtros.protocolo_id or '', 'Todos', filtro=true) }}
+  {{ selector('usuario_id', 'Usuario', usuarios|map(attribute='id')|zip(usuarios|map(attribute='nombre')), filtros.usuario_id or '', 'Todos', filtro=true) }}
+  {{ campo('busqueda', 'Insumo o nota', filtros.busqueda, 'search', filtro=true, maxlength=80) }}
+  {% if filtros.insumo_id %}<input type="hidden" name="insumo_id" value="{{ filtros.insumo_id }}">{% endif %}
+  <button class="boton secundario" type="submit">Filtrar</button>
+  {% if elegidos %}<a href="{{ url_for('movimientos.listar') }}">Quitar filtros</a>{% endif %}
+</form>
+{% if movimientos %}
+<p class="bajada">{{ total }} {{ 'movimiento' if total == 1 else 'movimientos' }}</p>
+{{ tabla_movimientos(movimientos, tipos) }}
+{% if paginas > 1 %}
+<nav class="paginas" aria-label="Páginas">
+  {% if pagina > 1 %}<a href="{{ url_for('movimientos.listar', pagina=pagina - 1, **elegidos) }}">Más nuevos</a>{% endif %}
+  <span>Página {{ pagina }} de {{ paginas }}</span>
+  {% if pagina < paginas %}<a href="{{ url_for('movimientos.listar', pagina=pagina + 1, **elegidos) }}">Más viejos</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}<p class="tarjeta vacio">No hay movimientos que coincidan.</p>{% endif %}
+{% endblock %}

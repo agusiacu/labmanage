@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, campo, selector, contrasena_nueva %}
+{% block titulo %}Nuevo usuario{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('usuarios.listar') }}">Usuarios</a>
+<h1>Nuevo usuario</h1>
+<section class="tarjeta angosta izquierda">
+  <form method="post">
+    {{ csrf() }}
+    {{ campo('nombre', 'Usuario', request.form.get('nombre', ''), maxlength=40, autocomplete='off') }}
+    {{ selector('rol', 'Rol', roles.items(), request.form.get('rol', 'operador')) }}
+    <p class="ayuda">Un operador registra usos e ingresos de stock. Un administrador también gestiona insumos, protocolos, personal y usuarios.</p>
+    {{ contrasena_nueva() }}
+    <button class="boton" type="submit">Crear usuario</button>
+  </form>
+</section>
+{% endblock %}

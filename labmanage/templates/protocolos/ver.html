@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, tabla_insumos %}
+{% block titulo %}{{ protocolo.nombre }}{% endblock %}
+{% block contenido %}
+{% set es_admin = g.usuario.rol == 'administrador' %}
+<a class="volver" href="{{ url_for('protocolos.listar') }}">Protocolos</a>
+<div class="encabezado">
+  <h1>{{ protocolo.nombre }}</h1>
+  <div class="acciones-encabezado">
+    {% if protocolo.activo and insumos %}<a class="boton" href="{{ url_for('protocolos.reponer', protocolo_id=protocolo.id) }}">Reponer stock</a>{% endif %}
+    {% if es_admin %}
+    <a class="boton secundario" href="{{ url_for('protocolos.editar', protocolo_id=protocolo.id) }}">Editar</a>
+    <form method="post" action="{{ url_for('protocolos.estado', protocolo_id=protocolo.id) }}"{% if protocolo.activo %} data-confirmar="¿Dar de baja {{ protocolo.nombre }}? Sus insumos dejan de aparecer hasta que lo reactives."{% endif %}>
+      {{ csrf() }}<input type="hidden" name="activo" value="{{ 0 if protocolo.activo else 1 }}">
+      <button class="boton {{ 'peligro' if protocolo.activo else '' }}" type="submit">{{ 'Dar de baja' if protocolo.activo else 'Reactivar' }}</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% if not protocolo.activo %}<p class="aviso atencion">Este protocolo está dado de baja.</p>{% endif %}
+{% if protocolo.descripcion %}<p class="bajada">{{ protocolo.descripcion }}</p>{% endif %}
+<div class="columnas">
+  <section class="tarjeta">
+    <h2>Proceso</h2>
+    {% if protocolo.pasos %}<ol class="pasos">{% for paso in protocolo.pasos %}<li>{{ paso }}</li>{% endfor %}</ol>
+    {% else %}<p class="bajada">Sin pasos cargados.</p>{% endif %}
+  </section>
+  <section class="tarjeta">
+    <h2>Temperaturas</h2>
+    {% if protocolo.temperaturas %}
+    <dl class="datos">
+      {% for t in protocolo.temperaturas %}
+      <dt>{{ t.etapa }}</dt><dd><strong>{% if t.minima == t.maxima %}{{ t.minima|grados }}{% else %}{{ t.minima|grados }} a {{ t.maxima|grados }}{% endif %}</strong></dd>
+      {% endfor %}
+    </dl>
+    {% else %}<p class="bajada">Sin temperaturas cargadas.</p>{% endif %}
+  </section>
+</div>
+{% if protocolo.activo %}
+<div class="encabezado">
+  <h2>Insumos</h2>
+  {% if es_admin %}<a href="{{ url_for('insumos.nuevo', protocolo_id=protocolo.id) }}">Agregar insumo</a>{% endif %}
+</div>
+{% if insumos %}{{ tabla_insumos(insumos, false) }}{% else %}<p class="tarjeta vacio">Este protocolo todavía no tiene insumos.</p>{% endif %}
+{% endif %}
+{% endblock %}

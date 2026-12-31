@@ -1,0 +1,18 @@
+{% macro tabla_movimientos(movimientos, tipos, con_insumo=true) %}
+<div class="tabla"><table class="fichas">
+  <thead><tr><th>Fecha</th><th>Tipo</th>{% if con_insumo %}<th>Insumo</th>{% endif %}<th class="numero">Cantidad</th><th class="numero">Stock final</th><th>Usuario</th><th>Nota</th></tr></thead>
+  <tbody>
+  {% for m in movimientos %}
+    <tr>
+      <td data-titulo="Fecha">{{ m.fecha|fecha_hora }}</td>
+      <td data-titulo="Tipo">{{ tipos[m.tipo] }}</td>
+      {% if con_insumo %}<td data-titulo="Insumo"><span><a href="{{ url_for('insumos.ver', insumo_id=m.insumo_id) }}">{{ m.insumo }}</a><br><small class="bajada">{{ m.protocolo }}</small></span></td>{% endif %}
+      <td data-titulo="Cantidad" class="numero">{% if m.tipo == 'uso_previo' %}{{ m.cantidad }}{% else %}{{ '+' if m.variacion > 0 else '−' if m.variacion < 0 else '' }}{{ m.cantidad }}{% endif %}</td>
+      <td data-titulo="Stock final" class="numero">{{ m.stock_resultante }}</td>
+      <td data-titulo="Usuario">{{ m.usuario or 'Sistema' }}</td>
+      <td data-titulo="Nota" class="nota">{{ m.nota or '—' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endmacro %}

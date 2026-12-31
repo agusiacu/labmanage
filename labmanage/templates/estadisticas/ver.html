@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% from '_graficos.html' import barras, columnas %}
+{% block titulo %}Estadísticas{% endblock %}
+{% block contenido %}
+<h1>Estadísticas de consumo</h1>
+{% if not total %}
+<p class="tarjeta vacio">Todavía no se registraron consumos.</p>
+{% else %}
+<p class="bajada">
+  {% if lideres|length == 1 %}El protocolo que más consume es <strong>{{ lideres[0] }}</strong>.
+  {% else %}Comparten el mayor consumo: <strong>{{ lideres|join(', ') }}</strong>.{% endif %}
+  Se suman unidades de distinto tipo (frascos, cajas, unidades), así que sirve como referencia general.
+</p>
+<div class="columnas">
+  <section class="tarjeta">
+    <h2>Consumo por protocolo</h2>
+    {{ barras(por_protocolo) }}
+    <details><summary>Ver como tabla</summary>
+      <div class="tabla"><table><thead><tr><th>Protocolo</th><th class="numero">Consumo</th><th class="numero">Parte</th></tr></thead><tbody>
+      {% for f in por_protocolo %}<tr><td>{{ f.nombre }}</td><td class="numero">{{ f.usado }}</td><td class="numero">{{ f.parte|round(1)|string|replace('.', ',') }} %</td></tr>{% endfor %}
+      </tbody></table></div>
+    </details>
+  </section>
+  <section class="tarjeta">
+    <h2>Insumos más consumidos</h2>
+    {{ barras(por_insumo[:8]) }}
+    <details><summary>Ver todos como tabla</summary>
+      <div class="tabla"><table><thead><tr><th>Insumo</th><th>Protocolo</th><th class="numero">Consumo</th></tr></thead><tbody>
+      {% for f in por_insumo %}<tr><td>{{ f.nombre }}</td><td>{{ f.protocolo }}</td><td class="numero">{{ f.usado }} {{ f.unidad }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </details>
+  </section>
+</div>
+<section class="tarjeta">
+  <h2>Consumo por mes</h2>
+  <p class="bajada">Últimos 12 meses. No incluye el consumo anterior a la migración, porque no tenía fecha.</p>
+  {% if por_mes|sum(attribute='usado') %}
+  {{ columnas(por_mes) }}
+  <details><summary>Ver como tabla</summary>
+    <div class="tabla"><table><thead><tr><th>Mes</th><th class="numero">Consumo</th></tr></thead><tbody>
+    {% for f in por_mes %}<tr><td>{{ f.nombre }}</td><td class="numero">{{ f.usado }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </details>
+  {% else %}<p class="vacio">Acá vas a ver la evolución a medida que registres usos.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

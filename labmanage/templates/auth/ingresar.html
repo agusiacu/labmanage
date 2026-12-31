@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, campo %}
+{% block titulo %}Ingresar{% endblock %}
+{% block contenido %}
+<section class="tarjeta angosta">
+  <h1>Ingresar a LabManage</h1>
+  <form method="post">
+    {{ csrf() }}
+    {{ campo('nombre', 'Usuario', request.form.get('nombre', ''), maxlength=40, autocomplete='username', autofocus='') }}
+    {{ campo('contrasena', 'Contraseña', tipo='password', maxlength=128, autocomplete='current-password') }}
+    <button class="boton ancho" type="submit">Ingresar</button>
+  </form>
+</section>
+{% endblock %}

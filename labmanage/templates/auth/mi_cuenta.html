@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, campo, contrasena_nueva %}
+{% block titulo %}Mi cuenta{% endblock %}
+{% block contenido %}
+<h1>Mi cuenta</h1>
+<section class="tarjeta angosta izquierda">
+  <h2>Cambiar contraseña</h2>
+  <p class="bajada">Al cambiarla se cierran tus sesiones en otros equipos.</p>
+  <form method="post">
+    {{ csrf() }}
+    {{ campo('actual', 'Contraseña actual', tipo='password', maxlength=128, autocomplete='current-password') }}
+    {{ contrasena_nueva(g.usuario.nombre) }}
+    <button class="boton" type="submit">Guardar contraseña</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,6 +1,8 @@
-import login
-#Aquí se ejecuta el programa para ingresar al programa
-def main():
-    login.main()
-    
-main()
+"""Inicia LabManage: python main.py"""
+
+import sys
+
+from labmanage.__main__ import main
+
+if __name__ == "__main__":
+    sys.exit(main())

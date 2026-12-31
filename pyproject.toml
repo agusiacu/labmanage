@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "labmanage"
+version = "1.0.0"
+description = "Gestión de insumos, protocolos y personal de laboratorio"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["flask>=3.1,<4"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+labmanage = "labmanage.__main__:main"
+
+[tool.setuptools]
+packages = ["labmanage", "labmanage.servicios", "labmanage.rutas"]
+
+[tool.setuptools.package-data]
+labmanage = ["esquema.sql", "templates/**/*.html", "static/*", "datos_iniciales/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

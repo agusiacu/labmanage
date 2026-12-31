@@ -1,0 +1,12 @@
+# Entorno y archivos generados
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Base de datos y clave secreta: nunca deben subirse al repositorio
+instance/
+*.db
