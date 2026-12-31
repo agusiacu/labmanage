@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% from '_macros.html' import csrf, campo, estado %}
+{% from 'movimientos/_tabla.html' import tabla_movimientos %}
 {% block titulo %}{{ insumo.nombre }}{% endblock %}
 {% block contenido %}
 {% set es_admin = g.usuario.rol == 'administrador' %}
@@ -87,5 +88,7 @@
   </section>
   {% endif %}
 </div>
-
+<h2>Últimos movimientos</h2>
+{{ tabla_movimientos(movimientos, tipos, false) }}
+{% if total > movimientos|length %}<p><a href="{{ url_for('movimientos.listar', insumo_id=insumo.id) }}">Ver los {{ total }} movimientos</a></p>{% endif %}
 {% endblock %}

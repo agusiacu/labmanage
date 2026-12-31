@@ -26,6 +26,8 @@
       {{ enlace('panel.inicio', 'Panel') }}
       {{ enlace('insumos.listar', 'Insumos') }}
       {{ enlace('protocolos.listar', 'Protocolos') }}
+      {{ enlace('movimientos.listar', 'Historial') }}
+      {{ enlace('estadisticas.ver', 'Estadísticas') }}
       {% if usuario.rol == 'administrador' %}
       {{ enlace('usuarios.listar', 'Usuarios') }}
       {% endif %}

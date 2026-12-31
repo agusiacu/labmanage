@@ -1,0 +1,24 @@
+{# Los anchos y altos van como atributos SVG: la política de seguridad no permite estilos en línea. #}
+
+{% macro barras(filas) %}
+<ul class="barras">
+  {% for f in filas %}
+  <li tabindex="0" data-detalle="{{ f.usado }}" data-nombre="{{ f.nombre }}: {{ f.parte|round(1)|string|replace('.', ',') }} % del total">
+    <span class="nombre">{{ f.nombre }}</span>
+    <span class="pista">{% if f.usado %}<svg class="barra" width="{{ (f.largo * 0.85)|round(2) }}%" height="18" aria-hidden="true"><rect/></svg>{% endif %}<span class="valor">{{ f.usado }}</span></span>
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro columnas(filas) %}
+<ul class="columnas-mes">
+  {% for f in filas %}
+  <li tabindex="0" data-detalle="{{ f.usado }}" data-nombre="{{ f.nombre }}">
+    <span class="valor">{{ f.usado or '' }}</span>
+    <svg class="columna" width="24" height="{{ (f.largo * 1.4)|round(1) }}" aria-hidden="true">{% if f.usado %}<rect/>{% endif %}</svg>
+    <span class="mes">{{ f.nombre }}{% if not f.usado %}<span class="oculto">: 0</span>{% endif %}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}

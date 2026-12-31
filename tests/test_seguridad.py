@@ -136,9 +136,9 @@ def test_la_redireccion_posterior_al_ingreso_es_interna(app, anonimo):
             assert destino_seguro(malo) == "/"
 
 
-def test_cabeceras_y_clave_secreta(app, admin, tmp_path):
+def test_cabeceras_y_clave_secreta(app, admin):
     respuesta = admin.get("/")
     assert "default-src 'self'" in respuesta.headers["Content-Security-Policy"]
     assert respuesta.headers["Cache-Control"] == "no-store"
     assert len(app.config["SECRET_KEY"]) == 64
-    assert create_app(tmp_path / "datos").config["SECRET_KEY"] == app.config["SECRET_KEY"]
+    assert create_app(app.instance_path).config["SECRET_KEY"] == app.config["SECRET_KEY"]

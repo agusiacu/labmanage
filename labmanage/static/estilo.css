@@ -145,6 +145,28 @@ button.enlace { padding: .4rem .5rem; border: 0; background: none; color: var(--
 .temperaturas .campo { margin-bottom: .5rem; }
 .temperaturas .linea { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: .5rem; margin-bottom: .5rem; }
 
+/* Gráficos: una sola serie, con el valor escrito junto a cada marca */
+.barras, .columnas-mes { margin: 0 0 1rem; padding: 0; list-style: none; }
+.barras li { display: grid; grid-template-columns: minmax(6rem, 10rem) 1fr; gap: .75rem; align-items: center; padding: .3rem 0; }
+.barras .nombre { overflow-wrap: anywhere; font-size: .92rem; }
+.pista { display: flex; align-items: center; gap: .5rem; border-left: 1px solid var(--borde-control); }
+.barra, .columna { flex: none; display: block; }
+.barra rect { x: -4px; width: calc(100% + 4px); height: 100%; rx: 4px; fill: var(--serie); }
+.columna rect { width: 100%; height: calc(100% + 4px); rx: 4px; fill: var(--serie); }
+.valor { font-size: .87rem; font-weight: 600; }
+.columnas-mes { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.columnas-mes li { display: flex; min-height: 12rem; flex-direction: column; align-items: center; justify-content: flex-end; }
+.columnas-mes .columna { max-width: 70%; }
+.columnas-mes .mes { width: 100%; padding-top: .3rem; border-top: 1px solid var(--borde-control); color: var(--texto-suave); font-size: .78rem; text-align: center; }
+.barras li:hover rect, .barras li:focus-visible rect, .columnas-mes li:hover rect, .columnas-mes li:focus-visible rect { fill: var(--acento); }
+.globo { position: fixed; z-index: 20; max-width: 16rem; padding: .4rem .7rem; border: 1px solid var(--borde); border-radius: .45rem; background: var(--superficie); box-shadow: 0 4px 14px rgb(0 0 0 / .18); font-size: .87rem; pointer-events: none; }
+.globo strong { display: block; font-size: 1rem; }
+details summary { color: var(--acento); font-size: .9rem; cursor: pointer; }
+details .tabla { margin-top: .5rem; }
+.paginas { display: flex; justify-content: center; gap: 1.25rem; }
+.nota { max-width: 18rem; overflow-wrap: anywhere; }
+td .bajada { font-size: .85rem; }
+
 /* Tablas: en pantallas chicas cada fila se muestra como una ficha */
 .tabla { margin-bottom: 1.25rem; overflow-x: auto; background: var(--superficie); border: 1px solid var(--borde); border-radius: .75rem; }
 .tarjeta .tabla { border: 0; border-radius: 0; margin-bottom: 0; }

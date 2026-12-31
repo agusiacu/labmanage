@@ -1,3 +1,4 @@
+import shutil
 from datetime import date, datetime
 
 import pytest
@@ -54,10 +55,11 @@ class Navegador:
         return self.post("/ingresar", {"nombre": nombre, "contrasena": contrasena})
 
 
-@pytest.fixture
-def app(tmp_path):
-    """Aplicación con un administrador (ana) y un operador (beto)."""
-    aplicacion = create_app(tmp_path / "datos", TESTING=True)
+@pytest.fixture(scope="session")
+def app_compartida(tmp_path_factory):
+    """Crear la aplicación es lo más lento: se hace una vez por corrida."""
+    carpeta = tmp_path_factory.mktemp("app")
+    aplicacion = create_app(carpeta, TESTING=True)
     con = db.conectar(aplicacion.config["BASE_DE_DATOS"])
     for nombre, rol in (("ana", "administrador"), ("beto", "operador")):
         con.execute(
@@ -66,6 +68,14 @@ def app(tmp_path):
             (nombre, nombre, HASH_DE_PRUEBA, rol),
         )
     con.close()
+    return aplicacion, aplicacion.config["BASE_DE_DATOS"]
+
+
+@pytest.fixture
+def app(app_compartida, tmp_path):
+    """Aplicación con un administrador (ana) y un operador (beto), y una base propia."""
+    aplicacion, plantilla = app_compartida
+    aplicacion.config["BASE_DE_DATOS"] = shutil.copy(plantilla, tmp_path / "app.db")
     return aplicacion
 
 

@@ -2,7 +2,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 
 from ..db import obtener_db
 from ..seguridad import solo_administrador
-from ..servicios import inventario, protocolos
+from ..servicios import historial, inventario, protocolos
 from ..validacion import ErrorDeDatos
 
 bp = Blueprint("insumos", __name__, url_prefix="/insumos")
@@ -66,7 +66,15 @@ def nuevo():
 
 @bp.get("/<int:insumo_id>")
 def ver(insumo_id):
-    return render_template("insumos/ver.html", insumo=_insumo_o_404(insumo_id))
+    insumo = _insumo_o_404(insumo_id)
+    filtros = historial.Filtros(insumo_id=insumo_id)
+    return render_template(
+        "insumos/ver.html",
+        insumo=insumo,
+        movimientos=historial.listar(obtener_db(), filtros, por_pagina=10),
+        total=historial.contar(obtener_db(), filtros),
+        tipos=historial.TIPOS,
+    )
 
 
 @bp.route("/<int:insumo_id>/editar", methods=["GET", "POST"])
