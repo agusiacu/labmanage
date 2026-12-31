@@ -1,6 +1,7 @@
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from ..db import obtener_db
+from ..exportar import respuesta_csv
 from ..seguridad import solo_administrador
 from ..servicios import historial, inventario, protocolos
 from ..validacion import ErrorDeDatos
@@ -16,22 +17,54 @@ def _formulario(*campos) -> dict:
     return {campo: request.form.get(campo, "") for campo in campos}
 
 
-@bp.get("/")
-def listar():
-    con = obtener_db()
-    filtros = {
+def _leer_filtros() -> dict:
+    return {
         "busqueda": request.args.get("busqueda", ""),
         "protocolo_id": request.args.get("protocolo_id", type=int),
         "estado": request.args.get("estado", ""),
+        "bajas": request.args.get("bajas") == "1" and g.usuario["rol"] == "administrador",
     }
-    bajas = request.args.get("bajas") == "1" and g.usuario["rol"] == "administrador"
+
+
+@bp.get("/")
+def listar():
+    con = obtener_db()
+    filtros = _leer_filtros()
     return render_template(
         "insumos/lista.html",
-        insumos=inventario.listar(con, bajas=bajas, **filtros),
+        insumos=inventario.listar(con, **filtros),
         protocolos=protocolos.listar(con),
         estados=inventario.ESTADOS,
         filtros=filtros,
-        bajas=bajas,
+        elegidos={campo: valor for campo, valor in request.args.items() if valor},
+    )
+
+
+@bp.get("/exportar.csv")
+def exportar():
+    return respuesta_csv(
+        "insumos",
+        ("Insumo", "Protocolo", "Stock", "Unidad", "Stock mínimo", "Vencimiento", "Alertas"),
+        (
+            (
+                i["nombre"],
+                i["protocolo"],
+                i["cantidad"],
+                i["unidad"],
+                i["stock_minimo"],
+                i["vencimiento"],
+                ", ".join(
+                    texto
+                    for estado, texto in (
+                        ("vencido", "Vencido"),
+                        ("por_vencer", "Por vencer"),
+                        ("stock_bajo", "Stock bajo"),
+                    )
+                    if i[estado]
+                ),
+            )
+            for i in inventario.listar(obtener_db(), **_leer_filtros())
+        ),
     )
 
 

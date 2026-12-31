@@ -1,6 +1,7 @@
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from ..db import obtener_db
+from ..exportar import respuesta_csv
 from ..seguridad import solo_administrador
 from ..servicios import personal
 from ..validacion import ErrorDeDatos
@@ -32,6 +33,24 @@ def listar():
         personas=personal.listar(obtener_db(), busqueda, ver_privados=es_admin),
         busqueda=busqueda,
     )
+
+
+@bp.get("/exportar.csv")
+@solo_administrador
+def exportar():
+    personas = personal.listar(
+        obtener_db(), request.args.get("busqueda", ""), ver_privados=True
+    )
+    encabezados = (
+        "Nombre",
+        "Teléfono",
+        "Correo",
+        "Dirección",
+        "Obra social",
+        "Estado civil",
+        "Fecha de nacimiento",
+    )
+    return respuesta_csv("personal", encabezados, ([p[c] for c in CAMPOS] for p in personas))
 
 
 @bp.get("/<int:persona_id>")

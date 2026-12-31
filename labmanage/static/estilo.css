@@ -145,6 +145,21 @@ button.enlace { padding: .4rem .5rem; border: 0; background: none; color: var(--
 .temperaturas .campo { margin-bottom: .5rem; }
 .temperaturas .linea { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: .5rem; margin-bottom: .5rem; }
 
+/* Panel */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+.indicador { display: block; padding: 1rem 1.25rem; background: var(--superficie); border: 1px solid var(--borde); border-radius: .75rem; color: var(--texto-suave); text-decoration: none; }
+.indicador:hover { border-color: var(--acento); }
+.indicador strong { display: block; color: var(--texto); font-size: 2rem; line-height: 1.2; }
+.indicador.critico { background: var(--critico-suave); border-color: var(--critico); color: var(--critico); }
+.indicador.atencion { background: var(--atencion-suave); border-color: var(--atencion); color: var(--atencion); }
+.indicador.critico strong, .indicador.atencion strong { color: inherit; }
+.alertas { margin: 0 0 1rem; padding: 0; list-style: none; }
+.alertas li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .55rem 0; border-top: 1px solid var(--borde); }
+.alertas li:first-child { border-top: 0; }
+.alertas small { display: block; color: var(--texto-suave); }
+.alertas .etiquetas { justify-content: flex-end; }
+.alertas .bajada { text-align: right; }
+
 /* Gráficos: una sola serie, con el valor escrito junto a cada marca */
 .barras, .columnas-mes { margin: 0 0 1rem; padding: 0; list-style: none; }
 .barras li { display: grid; grid-template-columns: minmax(6rem, 10rem) 1fr; gap: .75rem; align-items: center; padding: .3rem 0; }

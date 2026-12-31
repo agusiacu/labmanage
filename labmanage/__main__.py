@@ -6,6 +6,8 @@ import sys
 import threading
 import webbrowser
 
+from werkzeug.serving import make_server
+
 from . import create_app, db
 from .servicios import usuarios
 from .validacion import ErrorDeDatos
@@ -30,6 +32,16 @@ def main(argumentos=None) -> int:
     if opciones.restablecer_clave:
         return _restablecer(app, opciones.restablecer_clave)
 
+    try:
+        # Solo escucha en este equipo: no queda expuesto a la red.
+        servidor = make_server("127.0.0.1", opciones.puerto, app, threaded=True)
+    except (OSError, SystemExit):
+        print(
+            f"No se pudo usar el puerto {opciones.puerto}. Probá con otro: --puerto 5001",
+            file=sys.stderr,
+        )
+        return 1
+
     direccion = f"http://127.0.0.1:{opciones.puerto}"
     print(f"LabManage está disponible en {direccion}")
     print("Para cerrarlo, presioná Ctrl+C.")
@@ -37,7 +49,12 @@ def main(argumentos=None) -> int:
         temporizador = threading.Timer(1, webbrowser.open, [direccion])
         temporizador.daemon = True
         temporizador.start()
-    app.run(host="127.0.0.1", port=opciones.puerto, debug=False)
+    try:
+        servidor.serve_forever()
+    except KeyboardInterrupt:
+        print("LabManage se cerró.")
+    finally:
+        servidor.server_close()
     return 0
 
 

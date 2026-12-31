@@ -1,6 +1,7 @@
 from flask import Blueprint, flash, render_template, request
 
 from ..db import obtener_db
+from ..exportar import respuesta_csv
 from ..servicios import historial, protocolos, usuarios
 from ..validacion import ErrorDeDatos, fecha
 
@@ -42,4 +43,39 @@ def listar():
         tipos=historial.TIPOS,
         protocolos=protocolos.listar(con, incluir_inactivos=True),
         usuarios=usuarios.listar(con),
+    )
+
+
+@bp.get("/exportar.csv")
+def exportar():
+    movimientos = historial.listar(obtener_db(), leer_filtros(), por_pagina=None)
+    return respuesta_csv(
+        "movimientos",
+        (
+            "Fecha",
+            "Tipo",
+            "Insumo",
+            "Protocolo",
+            "Cantidad",
+            "Variación",
+            "Stock final",
+            "Unidad",
+            "Usuario",
+            "Nota",
+        ),
+        (
+            (
+                m["fecha"],
+                historial.TIPOS[m["tipo"]],
+                m["insumo"],
+                m["protocolo"],
+                m["cantidad"],
+                m["variacion"],
+                m["stock_resultante"],
+                m["unidad"],
+                m["usuario"] or "Sistema",
+                m["nota"],
+            )
+            for m in movimientos
+        ),
     )

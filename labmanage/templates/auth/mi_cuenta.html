@@ -9,7 +9,7 @@
   <form method="post">
     {{ csrf() }}
     {{ campo('actual', 'Contraseña actual', tipo='password', maxlength=128, autocomplete='current-password') }}
-    {{ contrasena_nueva() }}
+    {{ contrasena_nueva(g.usuario.nombre) }}
     <button class="boton" type="submit">Guardar contraseña</button>
   </form>
 </section>

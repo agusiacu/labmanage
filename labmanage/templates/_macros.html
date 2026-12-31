@@ -25,7 +25,9 @@
 </div>
 {% endmacro %}
 
-{% macro contrasena_nueva() %}
+{# usuario: a quién pertenece la contraseña, para que el navegador la guarde bien. #}
+{% macro contrasena_nueva(usuario='') %}
+{% if usuario %}<input class="oculto" type="text" value="{{ usuario }}" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>{% endif %}
 {{ campo('contrasena', 'Contraseña', tipo='password', ayuda='Al menos 8 caracteres, y no solo números.', minlength=8, maxlength=128, autocomplete='new-password') }}
 {{ campo('repetida', 'Repetí la contraseña', tipo='password', minlength=8, maxlength=128, autocomplete='new-password') }}
 {% endmacro %}

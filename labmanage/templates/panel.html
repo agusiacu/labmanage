@@ -1,3 +1,47 @@
 {% extends 'base.html' %}
+{% from '_macros.html' import estado %}
+{% from '_graficos.html' import barras %}
 {% block titulo %}Panel{% endblock %}
-{% block contenido %}<h1>Panel</h1>{% endblock %}
+{% macro indicador(etiqueta, valor, enlace, clase='') %}
+<a class="indicador {{ clase if valor }}" href="{{ enlace }}"><span>{{ etiqueta }}</span><strong>{{ valor }}</strong></a>
+{% endmacro %}
+{% block contenido %}
+<h1>Panel</h1>
+<div class="indicadores">
+  {{ indicador('Insumos activos', total, url_for('insumos.listar')) }}
+  {{ indicador('Vencidos', cantidades.vencido, url_for('insumos.listar', estado='vencido'), 'critico') }}
+  {{ indicador('Vencen en 30 días', cantidades.por_vencer, url_for('insumos.listar', estado='por_vencer'), 'atencion') }}
+  {{ indicador('Stock bajo', cantidades.stock_bajo, url_for('insumos.listar', estado='stock_bajo'), 'atencion') }}
+</div>
+<div class="columnas">
+  <section class="tarjeta">
+    <h2>Requieren atención</h2>
+    {% if alertas %}
+    <ul class="alertas">
+      {% for i in alertas[:8] %}
+      <li><span><a href="{{ url_for('insumos.ver', insumo_id=i.id) }}">{{ i.nombre }}</a><small>{{ i.protocolo }} · {{ i.cantidad }} {{ i.unidad }}</small></span><span class="etiquetas">{{ estado(i) }}</span></li>
+      {% endfor %}
+    </ul>
+    {% if alertas|length > 8 %}<p class="bajada">Y {{ alertas|length - 8 }} más. <a href="{{ url_for('insumos.listar') }}">Ver todos los insumos</a></p>{% endif %}
+    {% else %}<p class="vacio">Todo en orden: no hay vencimientos ni faltantes.</p>{% endif %}
+  </section>
+  <section class="tarjeta">
+    <h2>Consumo por protocolo</h2>
+    {% if por_protocolo|sum(attribute='usado') %}
+    {{ barras(por_protocolo) }}
+    <p><a href="{{ url_for('estadisticas.ver') }}">Ver estadísticas</a></p>
+    {% else %}<p class="vacio">Todavía no se registraron consumos.</p>{% endif %}
+  </section>
+</div>
+<section class="tarjeta">
+  <h2>Últimos movimientos</h2>
+  {% if movimientos %}
+  <ul class="alertas">
+    {% for m in movimientos %}
+    <li><span><a href="{{ url_for('insumos.ver', insumo_id=m.insumo_id) }}">{{ m.insumo }}</a><small>{{ tipos[m.tipo] }}: {{ m.cantidad }} {{ m.unidad }}</small></span><small class="bajada">{{ m.usuario or 'Sistema' }} · {{ m.fecha|fecha_hora }}</small></li>
+    {% endfor %}
+  </ul>
+  <p><a href="{{ url_for('movimientos.listar') }}">Ver historial</a></p>
+  {% else %}<p class="vacio">Todavía no hay movimientos.</p>{% endif %}
+</section>
+{% endblock %}

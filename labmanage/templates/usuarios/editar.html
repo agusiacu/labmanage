@@ -19,7 +19,7 @@
     <p class="bajada">Cierra las sesiones de este usuario y quita el bloqueo por intentos fallidos.</p>
     <form method="post" action="{{ url_for('usuarios.restablecer', usuario_id=usuario.id) }}">
       {{ csrf() }}
-      {{ contrasena_nueva() }}
+      {{ contrasena_nueva(usuario.nombre) }}
       <button class="boton secundario" type="submit">Cambiar contraseña</button>
     </form>
   </section>

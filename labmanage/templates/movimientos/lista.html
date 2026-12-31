@@ -3,7 +3,10 @@
 {% from 'movimientos/_tabla.html' import tabla_movimientos %}
 {% block titulo %}Historial{% endblock %}
 {% block contenido %}
-<div class="encabezado"><h1>Historial de movimientos</h1></div>
+<div class="encabezado">
+  <h1>Historial de movimientos</h1>
+  <a class="boton secundario" href="{{ url_for('movimientos.exportar', **elegidos) }}">Exportar CSV</a>
+</div>
 <form class="filtros" method="get">
   {{ campo('desde', 'Desde', filtros.desde, 'date', filtro=true) }}
   {{ campo('hasta', 'Hasta', filtros.hasta, 'date', filtro=true) }}
