@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf, selector, contrasena_nueva %}
+{% block titulo %}{{ usuario.nombre }}{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('usuarios.listar') }}">Usuarios</a>
+<h1>{{ usuario.nombre }}</h1>
+<div class="columnas">
+  <section class="tarjeta">
+    <h2>Acceso</h2>
+    <form method="post">
+      {{ csrf() }}
+      {{ selector('rol', 'Rol', roles.items(), usuario.rol) }}
+      {{ selector('activo', 'Estado', [('1', 'Activo'), ('0', 'Desactivado')], usuario.activo) }}
+      <button class="boton" type="submit">Guardar</button>
+    </form>
+  </section>
+  <section class="tarjeta">
+    <h2>Restablecer contraseña</h2>
+    <p class="bajada">Cierra las sesiones de este usuario y quita el bloqueo por intentos fallidos.</p>
+    <form method="post" action="{{ url_for('usuarios.restablecer', usuario_id=usuario.id) }}">
+      {{ csrf() }}
+      {{ contrasena_nueva() }}
+      <button class="boton secundario" type="submit">Cambiar contraseña</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

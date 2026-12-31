@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{% endblock %} · LabManage</title>
+  <link rel="icon" href="{{ url_for('static', filename='icono.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+{% set usuario = g.get('usuario') %}
+{% set seccion = (request.endpoint or '').split('.')[0] %}
+{% macro enlace(destino, texto) %}
+<a href="{{ url_for(destino) }}"{% if destino.split('.')[0] == seccion %} aria-current="page"{% endif %}>{{ texto }}</a>
+{% endmacro %}
+<body class="{{ 'con-menu' if usuario else 'sin-menu' }}">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+{% if usuario %}
+<header class="lateral">
+  <a class="marca" href="{{ url_for('panel.inicio') }}">
+    <img src="{{ url_for('static', filename='icono.svg') }}" alt="" width="28" height="28"> LabManage
+  </a>
+  <button class="boton-menu" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+  <div class="menu" id="menu">
+    <nav aria-label="Principal">
+      {{ enlace('panel.inicio', 'Panel') }}
+      {# secciones #}
+      {% if usuario.rol == 'administrador' %}
+      {{ enlace('usuarios.listar', 'Usuarios') }}
+      {% endif %}
+    </nav>
+    <div class="cuenta">
+      <a href="{{ url_for('auth.mi_cuenta') }}"{% if request.endpoint == 'auth.mi_cuenta' %} aria-current="page"{% endif %}>
+        <strong>{{ usuario.nombre }}</strong><small>{{ usuario.rol|capitalize }}</small>
+      </a>
+      <form method="post" action="{{ url_for('auth.salir') }}">
+        <input type="hidden" name="csrf_token" value="{{ token_csrf() }}">
+        <button class="enlace" type="submit">Salir</button>
+      </form>
+    </div>
+  </div>
+</header>
+{% endif %}
+<main id="contenido">
+  {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+  <p class="aviso {{ categoria }}" role="{{ 'alert' if categoria == 'error' else 'status' }}">{{ mensaje }}</p>
+  {% endfor %}
+  {% block contenido %}{% endblock %}
+</main>
+</body>
+</html>

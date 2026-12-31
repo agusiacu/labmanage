@@ -1,0 +1,31 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ token_csrf() }}">{% endmacro %}
+
+{# Campo de formulario con etiqueta. Los atributos extra se pasan tal cual al input. #}
+{% macro campo(nombre, etiqueta, valor='', tipo='text', ayuda='', obligatorio=true) %}
+<div class="campo">
+  <label for="{{ nombre }}">{{ etiqueta }}{% if not obligatorio %} <span class="opcional">(opcional)</span>{% endif %}</label>
+  <input id="{{ nombre }}" name="{{ nombre }}" type="{{ tipo }}" value="{{ valor if valor is not none else '' }}"
+    {%- if obligatorio %} required{% endif %}
+    {%- if ayuda %} aria-describedby="{{ nombre }}-ayuda"{% endif %}
+    {%- for atributo, contenido in kwargs.items() %} {{ atributo }}="{{ contenido }}"{% endfor %}>
+  {% if ayuda %}<p class="ayuda" id="{{ nombre }}-ayuda">{{ ayuda }}</p>{% endif %}
+</div>
+{% endmacro %}
+
+{# opciones: lista de pares (valor, texto) #}
+{% macro selector(nombre, etiqueta, opciones, elegido='', vacio=none, obligatorio=true) %}
+<div class="campo">
+  <label for="{{ nombre }}">{{ etiqueta }}{% if not obligatorio %} <span class="opcional">(opcional)</span>{% endif %}</label>
+  <select id="{{ nombre }}" name="{{ nombre }}"{% if obligatorio %} required{% endif %}>
+    {% if vacio is not none %}<option value="">{{ vacio }}</option>{% endif %}
+    {% for valor, texto in opciones %}
+    <option value="{{ valor }}"{% if valor|string == elegido|string %} selected{% endif %}>{{ texto }}</option>
+    {% endfor %}
+  </select>
+</div>
+{% endmacro %}
+
+{% macro contrasena_nueva() %}
+{{ campo('contrasena', 'Contraseña', tipo='password', ayuda='Al menos 8 caracteres, y no solo números.', minlength=8, maxlength=128, autocomplete='new-password') }}
+{{ campo('repetida', 'Repetí la contraseña', tipo='password', minlength=8, maxlength=128, autocomplete='new-password') }}
+{% endmacro %}
