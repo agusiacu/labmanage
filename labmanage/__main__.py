@@ -2,11 +2,13 @@
 
 import argparse
 import getpass
+import logging
+import os
 import sys
 import threading
 import webbrowser
 
-from werkzeug.serving import make_server
+from werkzeug.serving import ThreadedWSGIServer, make_server
 
 from . import create_app, db
 from .servicios import usuarios
@@ -32,6 +34,11 @@ def main(argumentos=None) -> int:
     if opciones.restablecer_clave:
         return _restablecer(app, opciones.restablecer_clave)
 
+    # Sin el detalle de cada pedido; los errores de la aplicación se siguen mostrando.
+    logging.getLogger("werkzeug").setLevel(logging.ERROR)
+    if os.name == "nt":
+        # Windows dejaría que dos instancias compartan el puerto sin avisar.
+        ThreadedWSGIServer.allow_reuse_address = False
     try:
         # Solo escucha en este equipo: no queda expuesto a la red.
         servidor = make_server("127.0.0.1", opciones.puerto, app, threaded=True)
@@ -43,8 +50,8 @@ def main(argumentos=None) -> int:
         return 1
 
     direccion = f"http://127.0.0.1:{opciones.puerto}"
-    print(f"LabManage está disponible en {direccion}")
-    print("Para cerrarlo, presioná Ctrl+C.")
+    print(f"LabManage está disponible en {direccion}", flush=True)
+    print("Para cerrarlo, presioná Ctrl+C.", flush=True)
     if not opciones.sin_navegador:
         temporizador = threading.Timer(1, webbrowser.open, [direccion])
         temporizador.daemon = True
