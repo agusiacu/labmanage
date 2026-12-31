@@ -8,7 +8,16 @@ from flask import Flask, render_template
 from werkzeug.exceptions import HTTPException, NotFound
 
 from . import db, formato, seguridad
-from .rutas import auth, estadisticas, insumos, movimientos, panel, protocolos, usuarios
+from .rutas import (
+    auth,
+    estadisticas,
+    insumos,
+    movimientos,
+    panel,
+    personal,
+    protocolos,
+    usuarios,
+)
 
 CARPETA_PROYECTO = Path(__file__).resolve().parent.parent
 
@@ -49,7 +58,8 @@ def create_app(carpeta=None, **config) -> Flask:
     seguridad.registrar(app)
     formato.registrar(app)
     app.teardown_appcontext(db.cerrar_db)
-    for modulo in (auth, panel, insumos, protocolos, movimientos, estadisticas, usuarios):
+    modulos = (auth, panel, insumos, protocolos, movimientos, estadisticas, personal, usuarios)
+    for modulo in modulos:
         app.register_blueprint(modulo.bp)
     app.register_error_handler(HTTPException, _mostrar_error)
     # Un número de la URL demasiado grande para SQLite equivale a un registro inexistente.

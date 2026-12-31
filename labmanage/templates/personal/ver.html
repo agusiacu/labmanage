@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf %}
+{% block titulo %}{{ persona.nombre }}{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('personal.listar') }}">Personal</a>
+<div class="encabezado">
+  <h1>{{ persona.nombre }}</h1>
+  <div class="acciones-encabezado">
+    <a class="boton secundario" href="{{ url_for('personal.editar', persona_id=persona.id) }}">Editar</a>
+    <form method="post" action="{{ url_for('personal.eliminar', persona_id=persona.id) }}" data-confirmar="¿Eliminar los datos de {{ persona.nombre }}? No se pueden recuperar.">
+      {{ csrf() }}<button class="boton peligro" type="submit">Eliminar</button>
+    </form>
+  </div>
+</div>
+<section class="tarjeta mediana">
+  <dl class="datos">
+    <dt>Teléfono</dt><dd>{{ persona.telefono }}</dd>
+    <dt>Correo</dt><dd><a href="mailto:{{ persona.correo }}">{{ persona.correo }}</a></dd>
+    <dt>Dirección</dt><dd>{{ persona.direccion or '—' }}</dd>
+    <dt>Obra social</dt><dd>{{ persona.obra_social or '—' }}</dd>
+    <dt>Estado civil</dt><dd>{{ persona.estado_civil or '—' }}</dd>
+    <dt>Nacimiento</dt><dd>{% if persona.fecha_nacimiento %}{{ persona.fecha_nacimiento|fecha }} ({{ persona.edad }} años){% else %}Sin completar{% endif %}</dd>
+  </dl>
+</section>
+{% endblock %}
